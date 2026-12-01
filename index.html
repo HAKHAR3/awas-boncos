@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F4EF" />
+  <title>Awas Boncos — Catatan Keuangan Harian</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+
+  <style>
+    /* --- PALET WARNA SOFT MINIMALIST (Sama seperti kode Python) --- */
+    :root {
+      --bg: #F7F4EF;
+      --kartu: #FFFDF9;
+      --garis: #E6DFD3;
+      --taman: #EEF3EC;
+      --rumput: #DCE6D8;
+      --teks: #3B3834;
+      --redup: #7D776E;
+      --hijau: #5F8D7B;
+      --hijau-soft: #E6F0EC;
+      --kuning: #D99B52;
+      --kuning-soft: #FDF3E3;
+      --merah: #D46A5E;
+      --merah-soft: #FCEAE8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--teks);
+      display: flex;
+      justify-content: center;
+      padding: 14px 16px 32px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .judul {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .badge-waktu {
+      background-color: var(--hijau-soft);
+      color: var(--hijau);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Kartu Umum */
+    .kartu {
+      background-color: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .kartu-pad {
+      padding: 12px 14px;
+    }
+
+    /* Area Taman Kucing */
+    #kanvas-kucing {
+      width: 100%;
+      height: 118px;
+      display: block;
+      background-color: var(--taman);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .bar-ekspresi {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      overflow-x: auto;
+      border-top: 1px solid var(--garis);
+    }
+
+    .bar-ekspresi span {
+      font-size: 11px;
+      color: var(--redup);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .btn-mood {
+      background-color: var(--bg);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mood:active {
+      background-color: var(--garis);
+    }
+
+    /* Ringkasan Saldo */
+    .label-kecil {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--redup);
+      letter-spacing: 0.4px;
+    }
+
+    .angka-saldo {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--hijau);
+      margin: 2px 0 6px;
+    }
+
+    .teks-keluar {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #EAE4D9;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--hijau);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* Form 2 Kolom */
+    .grid-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 380px) {
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kolom-form {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .judul-section {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .label-input {
+      display: block;
+      font-size: 11px;
+      color: var(--redup);
+      margin-bottom: 3px;
+    }
+
+    input {
+      width: 100%;
+      padding: 7px 8px;
+      font-size: 13px;
+      background-color: var(--bg);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 5px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--hijau);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-hijau {
+      background-color: var(--hijau);
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+
+    .btn-netral {
+      background-color: #E8E2D7;
+      color: var(--teks);
+    }
+
+    .btn-merah {
+      background-color: var(--merah);
+      color: #FFFFFF;
+      padding: 10px 8px;
+      margin-top: auto;
+    }
+
+    /* Riwayat Transaksi */
+    .header-riwayat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    select {
+      background-color: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .kotak-riwayat {
+      background-color: var(--bg);
+      border-radius: 6px;
+      padding: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .grup-hari {
+      margin-bottom: 10px;
+    }
+
+    .header-hari {
+      background-color: var(--garis);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .item-transaksi {
+      padding: 3px 6px;
+      line-height: 1.4;
+    }
+
+    .teks-jam {
+      color: var(--redup);
+      font-size: 11px;
+    }
+
+    .teks-masuk {
+      color: var(--hijau);
+      font-weight: 700;
+    }
+
+    .teks-keluar-item {
+      color: var(--merah);
+      font-weight: 700;
+    }
+
+    .teks-kosong {
+      color: var(--redup);
+      font-style: italic;
+      padding: 6px;
+    }
+
+    /* Popup Notifikasi Pengganti Messagebox */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 56, 52, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-judul {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-pesan {
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header Judul & Jam Real-Time -->
+    <div class="header">
+      <div class="judul">Awas Boncos</div>
+      <div id="label-waktu" class="badge-waktu">Memuat waktu...</div>
+    </div>
+
+    <!-- Kartu Taman Kucing Interaktif -->
+    <div class="kartu">
+      <canvas id="kanvas-kucing"></canvas>
+      <div class="bar-ekspresi">
+        <span>Ekspresi:</span>
+        <button class="btn-mood" onclick="picuEkspresiSementara('manja', 4.0)">Elus ♥</button>
+        <button class="btn-mood" onclick="picuEkspresiSementara('senang', 4.0)">Senang</button>
+        <button class="btn-mood" onclick="picuEkspresiSementara('girang', 4.0)">Girang</button>
+        <button class="btn-mood" onclick="picuEkspresiSementara('waspada', 4.0)">Waspada</button>
+        <button class="btn-mood" onclick="picuEkspresiSementara('marah', 4.0)">Marah</button>
+        <button class="btn-mood" onclick="picuEkspresiSementara('ngantuk', 4.0)">Ngantuk</button>
+      </div>
+    </div>
+
+    <!-- Kartu Ringkasan Saldo & Batas Harian -->
+    <div class="kartu kartu-pad">
+      <div class="label-kecil">SALDO SAAT INI</div>
+      <div id="label-saldo" class="angka-saldo">Rp0</div>
+      <div id="label-keluar" class="teks-keluar">Terpakai: Rp0 / Batas: Rp50,000 (0%)</div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Area Input 2 Kolom -->
+    <div class="grid-form">
+      <!-- Kolom Kiri: Pemasukan & Batas -->
+      <div class="kartu kolom-form">
+        <div>
+          <div class="judul-section">Pemasukan & Batas</div>
+          <label class="label-input" for="input-uang">Tambah Saldo (Rp):</label>
+          <input type="text" id="input-uang" inputmode="numeric" placeholder="Contoh: 50000" />
+          <button class="btn btn-hijau" onclick="tambahUang()">+ Tambah Saldo</button>
+
+          <label class="label-input" for="input-batas">Atur Batas Harian (Rp):</label>
+          <input type="text" id="input-batas" inputmode="numeric" placeholder="Contoh: 50000" />
+        </div>
+        <button class="btn btn-netral" onclick="aturBatas()">Simpan Batas</button>
+      </div>
+
+      <!-- Kolom Kanan: Catat Pengeluaran -->
+      <div class="kartu kolom-form">
+        <div>
+          <div class="judul-section">Catat Pengeluaran</div>
+          <label class="label-input" for="input-keluar">Nominal Keluar (Rp):</label>
+          <input type="text" id="input-keluar" inputmode="numeric" placeholder="Contoh: 15000" />
+
+          <label class="label-input" for="input-kategori">Kategori:</label>
+          <input type="text" id="input-kategori" list="daftar-kategori" placeholder="Pilih / ketik..." />
+          <datalist id="daftar-kategori">
+            <option value="Makan & Minum"></option>
+            <option value="Transport"></option>
+            <option value="Jajan / Kopi"></option>
+            <option value="Belanja"></option>
+            <option value="Kebutuhan Kuliah"></option>
+            <option value="Lainnya"></option>
+          </datalist>
+        </div>
+        <button class="btn btn-merah" onclick="catatPengeluaran()">- Catat Pengeluaran</button>
+      </div>
+    </div>
+
+    <!-- Kartu Riwayat Transaksi Per Hari -->
+    <div class="kartu kartu-pad">
+      <div class="header-riwayat">
+        <div class="judul-section" style="margin-bottom: 0;">Riwayat Transaksi Per Hari</div>
+        <select id="combo-tanggal" onchange="renderRiwayat()">
+          <option value="Semua Hari">Semua Hari</option>
+        </select>
+      </div>
+      <div id="kotak-riwayat" class="kotak-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- Modal Peringatan / Info -->
+  <div id="modal-overlay" class="modal-overlay" onclick="tutupModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div id="modal-judul" class="modal-judul">Info</div>
+      <div id="modal-pesan" class="modal-pesan"></div>
+      <button class="btn btn-hijau" style="margin-bottom: 0;" onclick="tutupModal()">Oke</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. KONFIGURASI PENYIMPANAN, WARNA & VARIABEL DATA ---
+    const KUNCI_STORAGE = "awas_boncos_data_v1";
+    const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+    const WARNA_KARTU = "#FFFDF9";
+    const WARNA_GARIS = "#E6DFD3";
+    const WARNA_TAMAN = "#EEF3EC";
+    const WARNA_RUMPUT = "#DCE6D8";
+    const WARNA_TEKS = "#3B3834";
+    const WARNA_REDUP = "#7D776E";
+    const WARNA_HIJAU = "#5F8D7B";
+    const WARNA_KUNING = "#D99B52";
+    const WARNA_MERAH = "#D46A5E";
+    const WARNA_MERAH_SOFT = "#FCEAE8";
+
+    // Data Keuangan Utama (Bisa kamu ubah nilai awalnya di sini)
+    let saldo = 0;
+    let batas_harian = 50000;
+    let pengeluaran_hari_ini = 0;
+    let tanggal_terakhir = ambilTanggalSekarang();
+    let transaksi_list = []; // Format item: { tanggal, jam, tipe, jumlah, kategori }
+
+    // Variabel Animasi & Ekspresi Kucing
+    let kucing_x = 180.0;
+    let kucing_arah = 1; // 1 = kanan, -1 = kiri
+    let frame_animasi = 0;
+    let ekspresi_sementara = null;
+    let waktu_ekspresi_habis = 0.0;
+
+    // --- 2. FUNGSI WAKTU REAL-TIME & FORMAT ANGKA ---
+    function ambilTanggalSekarang() {
+      const d = new Date();
+      const tahun = d.getFullYear();
+      const bulan = String(d.getMonth() + 1).padStart(2, "0");
+      const hari = String(d.getDate()).padStart(2, "0");
+      return `${tahun}-${bulan}-${hari}`;
+    }
+
+    function formatAngka(angka) {
+      return Number(angka).toLocaleString("en-US");
+    }
+
+    function tampilkanModal(judul, pesan, warnaJudul = WARNA_TEKS) {
+      const elJudul = document.getElementById("modal-judul");
+      elJudul.textContent = judul;
+      elJudul.style.color = warnaJudul;
+      document.getElementById("modal-pesan").textContent = pesan;
+      document.getElementById("modal-overlay").style.display = "flex";
+    }
+
+    function tutupModal() {
+      document.getElementById("modal-overlay").style.display = "none";
+    }
+
+    function updateWaktu() {
+      const sekarang = new Date();
+      const namaHari = HARI_INDO[sekarang.getDay()];
+      const tgl = String(sekarang.getDate()).padStart(2, "0");
+      const bln = String(sekarang.getMonth() + 1).padStart(2, "0");
+      const thn = sekarang.getFullYear();
+      const jam = String(sekarang.getHours()).padStart(2, "0");
+      const mnt = String(sekarang.getMinutes()).padStart(2, "0");
+      const dtk = String(sekarang.getSeconds()).padStart(2, "0");
+
+      document.getElementById("label-waktu").textContent =
+        `${namaHari}, ${tgl}-${bln}-${thn} | ${jam}:${mnt}:${dtk}`;
+
+      const hariIni = ambilTanggalSekarang();
+      if (tanggal_terakhir !== hariIni) {
+        tanggal_terakhir = hariIni;
+        pengeluaran_hari_ini = 0;
+        updateTampilan();
+        renderRiwayat();
+        simpanKeFile();
+      }
+    }
+
+    // --- 3. FUNGSI SIMPAN & MUAT DATA (LOCALSTORAGE HP) ---
+    function simpanKeFile() {
+      const data = {
+        saldo,
+        batas_harian,
+        tanggal_terakhir,
+        pengeluaran_hari_ini,
+        transaksi_list,
+      };
+      localStorage.setItem(KUNCI_STORAGE, JSON.stringify(data));
+    }
+
+    function muatDariFile() {
+      const hariIni = ambilTanggalSekarang();
+      const tersimpan = localStorage.getItem(KUNCI_STORAGE);
+
+      if (tersimpan) {
+        try {
+          const data = JSON.parse(tersimpan);
+          saldo = Number(data.saldo) || 0;
+          batas_harian = Number(data.batas_harian) || 50000;
+          tanggal_terakhir = data.tanggal_terakhir || hariIni;
+          pengeluaran_hari_ini = Number(data.pengeluaran_hari_ini) || 0;
+          transaksi_list = Array.isArray(data.transaksi_list) ? data.transaksi_list : [];
+
+          if (tanggal_terakhir !== hariIni) {
+            tanggal_terakhir = hariIni;
+            pengeluaran_hari_ini = 0;
+            simpanKeFile();
+          }
+        } catch (e) {
+          console.error("Gagal membaca data tersimpan:", e);
+        }
+      }
+    }
+
+    // --- 4. FUNGSI ANIMASI & EKSPRESI MASKOT KUCING ---
+    const kanvasKucing = document.getElementById("kanvas-kucing");
+    const ctx = kanvasKucing.getContext("2d");
+
+    function picuEkspresiSementara(namaEkspresi, durasi = 3.5) {
+      ekspresi_sementara = namaEkspresi;
+      waktu_ekspresi_habis = Date.now() + durasi * 1000;
+    }
+
+    kanvasKucing.addEventListener("click", (event) => {
+      const rect = kanvasKucing.getBoundingClientRect();
+      const klikX = event.clientX - rect.left;
+      if (Math.abs(klikX - kucing_x) <= 55) {
+        picuEkspresiSementara("manja", 3.5);
+      }
+    });
+
+    function tentukanStatusKucing() {
+      const sekarangTs = Date.now();
+
+      if (ekspresi_sementara && sekarangTs < waktu_ekspresi_habis) {
+        if (ekspresi_sementara === "girang") return ["girang", "Yeay! Saldo nambah, dompet makin tebal~"];
+        if (ekspresi_sementara === "manja") return ["manja", "Purrr... Makasih udah dielus~"];
+        if (ekspresi_sementara === "marah") return ["marah", "GRRR!! Jangan boros-boros dong!"];
+        if (ekspresi_sementara === "waspada") return ["waspada", "Hati-hati ya, jajanmu udah mulai banyak..."];
+        if (ekspresi_sementara === "ngantuk") return ["ngantuk", "Hoaaam... Sudah malam, waktunya hemat~"];
+        return ["senang", "Meow~ Keuangan aman terkendali!"];
+      } else {
+        ekspresi_sementara = null;
+      }
+
+      if (saldo <= 0 && pengeluaran_hari_ini > 0) {
+        return ["pingsan", "X_X Saldo habis total... puasa dulu ya!"];
+      }
+      if (pengeluaran_hari_ini > batas_harian) {
+        const lebih = pengeluaran_hari_ini - batas_harian;
+        return ["marah", `HISSS!! BOROS +Rp${formatAngka(lebih)} DARI BATAS!`];
+      }
+      if (batas_harian > 0 && pengeluaran_hari_ini >= 0.75 * batas_harian) {
+        const sisa = batas_harian - pengeluaran_hari_ini;
+        return ["waspada", `Waspada! Sisa batas hari ini Rp${formatAngka(sisa)}`];
+      }
+
+      const jamSekarang = new Date().getHours();
+      if (jamSekarang >= 22 || jamSekarang < 5) {
+        return ["ngantuk", "zZz... Larut malam, jangan checkout macem-macem~"];
+      }
+
+      return ["senang", "Meow~ Pengeluaran hari ini masih aman!"];
+    }
+
+    function gambarOval(x1, y1, x2, y2, fill, stroke = null, lineWidth = 1.5) {
+      const cx = (x1 + x2) / 2;
+      const cy = (y1 + y2) / 2;
+      const rx = Math.abs(x2 - x1) / 2;
+      const ry = Math.abs(y2 - y1) / 2;
+
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function gambarPoligon(titikList, fill, stroke = null, lineWidth = 1.5) {
+      ctx.beginPath();
+      ctx.moveTo(titikList[0][0], titikList[0][1]);
+      for (let i = 1; i < titikList.length; i++) {
+        ctx.lineTo(titikList[i][0], titikList[i][1]);
+      }
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function gambarKucing(ekspresi, teksUcapan) {
+      const dpr = window.devicePixelRatio || 1;
+      const lebar = kanvasKucing.clientWidth || 448;
+      const tinggi = 118;
+
+      if (kanvasKucing.width !== lebar * dpr || kanvasKucing.height !== tinggi * dpr) {
+        kanvasKucing.width = lebar * dpr;
+        kanvasKucing.height = tinggi * dpr;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, lebar, tinggi);
+
+      // Latar taman & lantai rumput
+      ctx.fillStyle = ekspresi === "marah" ? WARNA_MERAH_SOFT : WARNA_TAMAN;
+      ctx.fillRect(0, 0, lebar, tinggi);
+      ctx.fillStyle = WARNA_RUMPUT;
+      ctx.fillRect(0, tinggi - 22, lebar, 22);
+
+      // Gerakan pantulan langkah & ekor
+      const kecepatanAyun = ekspresi === "marah" ? 0.7 : 0.35;
+      const ayunKaki = Math.sin(frame_animasi * kecepatanAyun) * 4;
+      let ayunBadan = Math.abs(Math.sin(frame_animasi * kecepatanAyun)) * 2.5;
+      if (ekspresi === "girang") {
+        ayunBadan = Math.abs(Math.sin(frame_animasi * 0.6)) * 7;
+      } else if (ekspresi === "pingsan") {
+        ayunBadan = 0;
+      }
+
+      const goyangEkor = Math.sin(frame_animasi * 0.25) * 7;
+      const x = kucing_x;
+      const y = (tinggi - 42) - ayunBadan;
+      const arah = kucing_arah;
+
+      const warnaBulu = ekspresi !== "marah" ? "#F2B679" : "#EB8E78";
+      const warnaGarisKucing = "#6E4E37";
+      const warnaPerut = "#FFF6EB";
+
+      // Bayangan di lantai
+      gambarOval(x - 24, tinggi - 25, x + 24, tinggi - 17, "#C8D3C3");
+
+      // Ekor kucing
+      ctx.beginPath();
+      ctx.moveTo(x - 18 * arah, y + 6);
+      ctx.quadraticCurveTo(
+        x - 28 * arah,
+        y - 8 + goyangEkor,
+        x - 34 * arah,
+        y - 16 - goyangEkor
+      );
+      ctx.strokeStyle = warnaBulu;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Kaki belakang & depan
+      gambarOval(x - 14 - ayunKaki, y + 12, x - 5 - ayunKaki, y + 22, warnaBulu, warnaGarisKucing, 1.5);
+      gambarOval(x + 5 + ayunKaki, y + 12, x + 14 + ayunKaki, y + 22, warnaBulu, warnaGarisKucing, 1.5);
+
+      // Badan bulat & perut
+      gambarOval(x - 21, y - 8, x + 21, y + 18, warnaBulu, warnaGarisKucing, 1.8);
+      gambarOval(x - 11, y - 2, x + 11, y + 14, warnaPerut);
+
+      // Kepala kucing
+      const kx = x + 5 * arah;
+      const ky = y - 18;
+
+      // Telinga luar & dalam
+      gambarPoligon([[kx - 17, ky - 8], [kx - 13, ky - 26], [kx - 3, ky - 14]], warnaBulu, warnaGarisKucing, 1.8);
+      gambarPoligon([[kx + 3, ky - 14], [kx + 13, ky - 26], [kx + 17, ky - 8]], warnaBulu, warnaGarisKucing, 1.8);
+      gambarPoligon([[kx - 14, ky - 10], [kx - 12, ky - 21], [kx - 6, ky - 13]], "#F4A4A4");
+      gambarPoligon([[kx + 6, ky - 13], [kx + 12, ky - 21], [kx + 14, ky - 10]], "#F4A4A4");
+
+      // Lingkaran kepala & pipi merona
+      gambarOval(kx - 19, ky - 16, kx + 19, ky + 14, warnaBulu, warnaGarisKucing, 1.8);
+      gambarOval(kx - 15, ky + 1, kx - 8, ky + 6, "#F29B9B");
+      gambarOval(kx + 8, ky + 1, kx + 15, ky + 6, "#F29B9B");
+
+      // --- EKSPRESI MATA & MULUT ---
+      ctx.strokeStyle = warnaGarisKucing;
+      ctx.lineCap = "round";
+
+      if (ekspresi === "marah") {
+        gambarOval(kx - 11, ky - 4, kx - 4, ky + 2, "#D93829");
+        gambarOval(kx + 4, ky - 4, kx + 11, ky + 2, "#D93829");
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(kx - 13, ky - 8); ctx.lineTo(kx - 3, ky - 3);
+        ctx.moveTo(kx + 13, ky - 8); ctx.lineTo(kx + 3, ky - 3);
+        ctx.stroke();
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(kx, ky + 7, 6, Math.PI, 0, false);
+        ctx.stroke();
+
+        gambarPoligon([[kx - 4, ky + 6], [kx - 2, ky + 10], [kx, ky + 6]], "white");
+        gambarPoligon([[kx, ky + 6], [kx + 2, ky + 10], [kx + 4, ky + 6]], "white");
+        ctx.font = "12px Segoe UI";
+        ctx.fillText("💢", kx + 16, ky - 14);
+      } else if (ekspresi === "girang" || ekspresi === "manja") {
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(kx - 8, ky - 2, 4, Math.PI, 0, false);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(kx + 8, ky - 2, 4, Math.PI, 0, false);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(kx, ky + 4, 5, 0, Math.PI, false);
+        ctx.fillStyle = "#E87A7A";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = "bold 13px Segoe UI";
+        if (ekspresi === "manja") {
+          ctx.fillStyle = "#E05A6D";
+          ctx.fillText("♥", kx + 18, ky - 14);
+        } else {
+          ctx.fillText("✨", kx + 16, ky - 14);
+        }
+      } else if (ekspresi === "waspada") {
+        gambarOval(kx - 11, ky - 6, kx - 4, ky + 1, "white", warnaGarisKucing, 1.5);
+        gambarOval(kx + 4, ky - 6, kx + 11, ky + 1, "white", warnaGarisKucing, 1.5);
+        gambarOval(kx - 9, ky - 4, kx - 6, ky - 1, warnaGarisKucing);
+        gambarOval(kx + 6, ky - 4, kx + 9, ky - 1, warnaGarisKucing);
+
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(kx - 6, ky + 6);
+        ctx.lineTo(kx - 2, ky + 4);
+        ctx.lineTo(kx + 2, ky + 7);
+        ctx.lineTo(kx + 6, ky + 5);
+        ctx.stroke();
+        ctx.font = "11px Segoe UI";
+        ctx.fillText("💧", kx - 28, ky - 10);
+      } else if (ekspresi === "pingsan") {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(kx - 11, ky - 6); ctx.lineTo(kx - 5, ky);
+        ctx.moveTo(kx - 5, ky - 6); ctx.lineTo(kx - 11, ky);
+        ctx.moveTo(kx + 5, ky - 6); ctx.lineTo(kx + 11, ky);
+        ctx.moveTo(kx + 11, ky - 6); ctx.lineTo(kx + 5, ky);
+        ctx.stroke();
+        gambarOval(kx - 4, ky + 3, kx + 4, ky + 9, "#E87A7A", warnaGarisKucing, 1.5);
+      } else if (ekspresi === "ngantuk") {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(kx - 11, ky - 2); ctx.lineTo(kx - 4, ky - 2);
+        ctx.moveTo(kx + 4, ky - 2); ctx.lineTo(kx + 11, ky - 2);
+        ctx.stroke();
+        gambarOval(kx - 2, ky + 4, kx + 3, ky + 8, "#E87A7A");
+        ctx.font = "bold 10px Segoe UI";
+        ctx.fillStyle = WARNA_REDUP;
+        ctx.fillText("zZz", kx + 18, ky - 14);
+      } else {
+        // Ekspresi Default: Senang
+        gambarOval(kx - 10, ky - 5, kx - 5, ky, warnaGarisKucing);
+        gambarOval(kx + 5, ky - 5, kx + 10, ky, warnaGarisKucing);
+        gambarOval(kx - 9, ky - 4, kx - 7, ky - 2, "white");
+        gambarOval(kx + 6, ky - 4, kx + 8, ky - 2, "white");
+
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(kx - 3, ky + 4, 3, 0, Math.PI, false);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(kx + 3, ky + 4, 3, 0, Math.PI, false);
+        ctx.stroke();
+      }
+
+      // Hidung mungil & kumis
+      gambarPoligon([[kx - 2, ky + 1], [kx + 2, ky + 1], [kx, ky + 3]], "#E07A7A");
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = warnaGarisKucing;
+      ctx.beginPath();
+      ctx.moveTo(kx - 23, ky + 1); ctx.lineTo(kx - 14, ky + 2);
+      ctx.moveTo(kx + 14, ky + 2); ctx.lineTo(kx + 23, ky + 1);
+      ctx.stroke();
+
+      // --- BALON UCAPAN DI ATAS KUCING ---
+      ctx.font = "bold 11px Segoe UI";
+      const lebarTeks = ctx.measureText(teksUcapan).width;
+      const lebarBalon = Math.min(Math.max(lebarTeks + 24, 150), lebar - 20);
+      const pusatBalon = Math.max(lebarBalon / 2 + 10, Math.min(lebar - lebarBalon / 2 - 10, x));
+
+      ctx.fillStyle = WARNA_KARTU;
+      ctx.strokeStyle = ekspresi === "marah" ? WARNA_MERAH : WARNA_GARIS;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(pusatBalon - lebarBalon / 2, 8, lebarBalon, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = ekspresi === "marah" ? WARNA_MERAH : WARNA_TEKS;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(teksUcapan, pusatBalon, 20);
+
+      ctx.restore();
+    }
+
+    function animasiKucing() {
+      frame_animasi += 1;
+      const lebar = kanvasKucing.clientWidth || 448;
+      const [ekspresi, teksUcapan] = tentukanStatusKucing();
+
+      let kecepatan = 1.6;
+      if (ekspresi === "pingsan") kecepatan = 0.0;
+      else if (ekspresi === "marah") kecepatan = 3.2;
+      else if (ekspresi === "manja" || ekspresi === "ngantuk") kecepatan = 0.6;
+
+      kucing_x += kecepatan * kucing_arah;
+      if (kucing_x >= lebar - 45) {
+        kucing_x = lebar - 45;
+        kucing_arah = -1;
+      } else if (kucing_x <= 45) {
+        kucing_x = 45;
+        kucing_arah = 1;
+      }
+
+      gambarKucing(ekspresi, teksUcapan);
+    }
+
+    // --- 5. FUNGSI TAMPILAN & RIWAYAT PER HARI ---
+    function gambarProgressBar() {
+      const fillEl = document.getElementById("progress-fill");
+      const rasio = batas_harian > 0 ? pengeluaran_hari_ini / batas_harian : 0;
+      const persenLebar = Math.min(rasio * 100, 100);
+
+      fillEl.style.width = `${persenLebar}%`;
+      if (rasio > 1.0) fillEl.style.backgroundColor = WARNA_MERAH;
+      else if (rasio >= 0.75) fillEl.style.backgroundColor = WARNA_KUNING;
+      else fillEl.style.backgroundColor = WARNA_HIJAU;
+    }
+
+    function renderRiwayat() {
+      const combo = document.getElementById("combo-tanggal");
+      const pilihanSekarang = combo.value;
+
+      const daftarTanggal = [...new Set(transaksi_list.map((t) => t.tanggal))].sort().reverse();
+      combo.innerHTML = `<option value="Semua Hari">Semua Hari</option>`;
+      daftarTanggal.forEach((tgl) => {
+        const opt = document.createElement("option");
+        opt.value = tgl;
+        opt.textContent = tgl;
+        combo.appendChild(opt);
+      });
+
+      if (["Semua Hari", ...daftarTanggal].includes(pilihanSekarang)) {
+        combo.value = pilihanSekarang;
+      } else {
+        combo.value = "Semua Hari";
+      }
+
+      const filterAktif = combo.value;
+      const dataPerHari = {};
+
+      transaksi_list.forEach((t) => {
+        if (filterAktif !== "Semua Hari" && t.tanggal !== filterAktif) return;
+        if (!dataPerHari[t.tanggal]) dataPerHari[t.tanggal] = [];
+        dataPerHari[t.tanggal].push(t);
+      });
+
+      const kotak = document.getElementById("kotak-riwayat");
+      const semuaTgl = Object.keys(dataPerHari).sort().reverse();
+
+      if (semuaTgl.length === 0) {
+        kotak.innerHTML = `<div class="teks-kosong">Belum ada transaksi tercatat.</div>`;
+        return;
+      }
+
+      let html = "";
+      semuaTgl.forEach((tgl) => {
+        const daftarItem = dataPerHari[tgl];
+        const totalKeluarHari = daftarItem
+          .filter((t) => t.tipe === "KELUAR")
+          .reduce((acc, t) => acc + t.jumlah, 0);
+
+        html += `<div class="grup-hari">`;
+        html += `<div class="header-hari">📅 ${tgl} &nbsp;•&nbsp; Total Keluar: Rp${formatAngka(totalKeluarHari)}</div>`;
+
+        daftarItem.forEach((item) => {
+          if (item.tipe === "MASUK") {
+            html += `<div class="item-transaksi">
+              <span class="teks-jam">[${item.jam}]</span>
+              <span class="teks-masuk">+Rp${formatAngka(item.jumlah)}</span>
+              <span>(Pemasukan)</span>
+            </div>`;
+          } else {
+            html += `<div class="item-transaksi">
+              <span class="teks-jam">[${item.jam}]</span>
+              <span class="teks-keluar-item">-Rp${formatAngka(item.jumlah)}</span>
+              <span>• ${item.kategori}</span>
+            </div>`;
+          }
+        });
+        html += `</div>`;
+      });
+
+      kotak.innerHTML = html;
+    }
+
+    function updateTampilan() {
+      const labelSaldo = document.getElementById("label-saldo");
+      labelSaldo.textContent = `Rp${formatAngka(saldo)}`;
+      labelSaldo.style.color = saldo < 0 ? WARNA_MERAH : WARNA_HIJAU;
+
+      const persen = batas_harian > 0 ? Math.floor((pengeluaran_hari_ini / batas_harian) * 100) : 0;
+      const labelKeluar = document.getElementById("label-keluar");
+      labelKeluar.textContent = `Terpakai: Rp${formatAngka(pengeluaran_hari_ini)} / Batas: Rp${formatAngka(batas_harian)} (${persen}%)`;
+
+      if (pengeluaran_hari_ini > batas_harian) {
+        labelKeluar.style.color = WARNA_MERAH;
+      } else if (batas_harian > 0 && pengeluaran_hari_ini >= 0.75 * batas_harian) {
+        labelKeluar.style.color = WARNA_KUNING;
+      } else {
+        labelKeluar.style.color = WARNA_TEKS;
+      }
+
+      gambarProgressBar();
+    }
+
+    // --- 6. FUNGSI LOGIKA TRANSAKSI ---
+    function bacaAngka(idInput) {
+      const teks = document.getElementById(idInput).value.replace(/\./g, "").replace(/,/g, "").trim();
+      if (!/^\d+$/.test(teks)) return NaN;
+      return parseInt(teks, 10);
+    }
+
+    function ambilJamSekarang() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+    }
+
+    function tambahUang() {
+      const jumlah = bacaAngka("input-uang");
+      if (isNaN(jumlah) || jumlah <= 0) {
+        tampilkanModal("Perhatian", "Harap masukkan angka jumlah uang lebih dari 0!", WARNA_KUNING);
+        return;
+      }
+
+      const tgl = ambilTanggalSekarang();
+      const jam = ambilJamSekarang();
+      if (tanggal_terakhir !== tgl) {
+        tanggal_terakhir = tgl;
+        pengeluaran_hari_ini = 0;
+      }
+
+      saldo += jumlah;
+      transaksi_list.push({ tanggal: tgl, jam, tipe: "MASUK", jumlah, kategori: "-" });
+      document.getElementById("input-uang").value = "";
+
+      picuEkspresiSementara("girang", 3.5);
+      renderRiwayat();
+      updateTampilan();
+      simpanKeFile();
+    }
+
+    function aturBatas() {
+      const batasBaru = bacaAngka("input-batas");
+      if (isNaN(batasBaru) || batasBaru <= 0) {
+        tampilkanModal("Perhatian", "Batas harian harus berupa angka lebih dari 0!", WARNA_KUNING);
+        return;
+      }
+
+      batas_harian = batasBaru;
+      document.getElementById("input-batas").value = "";
+
+      updateTampilan();
+      simpanKeFile();
+      tampilkanModal("Berhasil", `Batas harian diatur menjadi Rp${formatAngka(batas_harian)}`, WARNA_HIJAU);
+    }
+
+    function catatPengeluaran() {
+      const jumlah = bacaAngka("input-keluar");
+      if (isNaN(jumlah) || jumlah <= 0) {
+        tampilkanModal("Perhatian", "Nominal pengeluaran harus berupa angka lebih dari 0!", WARNA_KUNING);
+        return;
+      }
+
+      let kategori = document.getElementById("input-kategori").value.trim();
+      if (kategori === "") kategori = "Umum";
+
+      const tgl = ambilTanggalSekarang();
+      const jam = ambilJamSekarang();
+      if (tanggal_terakhir !== tgl) {
+        tanggal_terakhir = tgl;
+        pengeluaran_hari_ini = 0;
+      }
+
+      saldo -= jumlah;
+      pengeluaran_hari_ini += jumlah;
+      transaksi_list.push({ tanggal: tgl, jam, tipe: "KELUAR", jumlah, kategori });
+
+      document.getElementById("input-keluar").value = "";
+      document.getElementById("input-kategori").value = "";
+
+      ekspresi_sementara = null;
+      renderRiwayat();
+      updateTampilan();
+      simpanKeFile();
+
+      if (pengeluaran_hari_ini > batas_harian) {
+        const kelebihan = pengeluaran_hari_ini - batas_harian;
+        tampilkanModal(
+          "BOROSSS AMATT BANGG !!!",
+          `Kucingmu ngamuk karena hari ini melebihi batas!\nBatas Harian: Rp${formatAngka(batas_harian)}\nKelebihan: Rp${formatAngka(kelebihan)}`,
+          WARNA_MERAH
+        );
+      }
+    }
+
+    // --- 7. DAFTARKAN SERVICE WORKER (UNTUK UPDATE OTOMATIS APK) ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    // --- 8. JALANKAN PROGRAM ---
+    muatDariFile();
+    renderRiwayat();
+    updateTampilan();
+    updateWaktu();
+    setInterval(updateWaktu, 1000);
+    setInterval(animasiKucing, 60);
+  </script>
+</body>
+</html>
